@@ -1,0 +1,25 @@
+{
+    "name": "@alexgyver/vector-canvas",
+    "version": "1.0.0",
+    "description": "Vector drawing canvas for export to Canvas, SVG and DXF",
+    "type": "module",
+    "main": "./VectorCanvas.js",
+    "module": "./VectorCanvas.js",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/GyverLibs/VectorCanvas.js.git"
+    },
+    "author": "AlexGyver <alex@alexgyver.ru>",
+    "scripts": {
+        "build": "webpack --config ./webpack.config.cjs",
+        "dev": "webpack serve --config ./webpack.dev.config.cjs"
+    },
+    "devDependencies": {
+        "webpack": "^5.107.2",
+        "webpack-cli": "^7.0.3",
+        "webpack-dev-server": "^5.2.5",
+        "style-loader": "^4.0.0",
+        "css-loader": "^7.1.4"
+    },
+    "dependencies": {}
+}

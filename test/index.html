@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>VectorCanvas test</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f3f4f6;
+      color: #111827;
+      font: 14px Arial, sans-serif;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      padding: 7px 12px;
+      border: 1px solid #9ca3af;
+      background: white;
+      cursor: pointer;
+    }
+
+    canvas {
+      display: block;
+      background: white;
+      border: 1px solid #9ca3af;
+    }
+  </style>
+  <script src="./script.js" type="module"></script>
+</head>
+
+<body>
+  <div class="toolbar">
+    <button data-save="png">PNG</button>
+    <button data-save="svg">SVG</button>
+    <button data-save="dxf">DXF</button>
+  </div>
+  <canvas id="canvas"></canvas>
+</body>
+
+</html>
