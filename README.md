@@ -24,7 +24,7 @@ vc.setStyle({
     textBaseline: 'middle',
 });
 
-vc.rectWH(20, 20, 120, 80);
+vc.rect(20, 20, 120, 80);
 vc.fillCircle(80, 60, 16);
 vc.arc(180, 60, 24, 0, Math.PI * 1.5);
 vc.polyline([[20, 140], [80, 100], [140, 140]]);
@@ -77,13 +77,9 @@ fillCircle(x, y, r);
 polyline(points, closed = false);
 polygon(points);
 
-// прямоугольник по двум углам
-rect(x1, y1, x2, y2, fill = false);
-fillRect(x1, y1, x2, y2);
-
 // прямоугольник по позиции и размеру
-rectWH(x, y, w, h, fill = false);
-fillRectWH(x, y, w, h);
+rect(x, y, w, h, fill = false);
+fillRect(x, y, w, h);
 
 // дуга, углы в радианах
 arc(x, y, r, a0, a1, ccw = false);
@@ -91,6 +87,7 @@ arc(x, y, r, a0, a1, ccw = false);
 // текст
 text(text, x, y, fill = false);
 fillText(text, x, y);
+// \n внутри text переносит строку
 ```
 
 ```js

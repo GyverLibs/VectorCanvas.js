@@ -10,8 +10,8 @@ function buildScene() {
 
     vc.layer('border');
     vc.setStyle({ stroke: '#111827', lineWidth: 2 });
-    vc.rectWH(0, 0, vc.width, vc.height);
-    vc.rectWH(12, 12, vc.width - 24, vc.height - 24);
+    vc.rect(0, 0, vc.width, vc.height);
+    vc.rect(12, 12, vc.width - 24, vc.height - 24);
 
     vc.layer('grid');
     vc.setStyle({ stroke: '#e5e7eb', lineWidth: 1 });
@@ -26,8 +26,8 @@ function buildScene() {
     vc.line(290, 70, 390, 170);
 
     vc.setStyle({ stroke: '#16a34a', fill: '#dcfce7', lineWidth: 3 });
-    vc.rect(450, 72, 590, 168);
-    vc.fillRectWH(620, 78, 80, 80);
+    vc.rect(450, 72, 140, 96);
+    vc.fillRect(620, 78, 80, 80);
 
     vc.setStyle({ stroke: '#dc2626', lineWidth: 4 });
     vc.polyline([[80, 270], [140, 220], [200, 280], [260, 230], [320, 285]]);
@@ -47,7 +47,7 @@ function buildScene() {
     vc.setStyle({ font: '28px Arial', textAlign: 'center', textBaseline: 'middle', fill: '#111827', stroke: '#111827', lineWidth: 1 });
     vc.fillText('VectorCanvas feature test', vc.width / 2, 32);
     vc.setStyle({ font: '16px Arial', textAlign: 'left', textBaseline: 'alphabetic', fill: '#374151' });
-    vc.fillText('line, circle, arc, rect, rectWH, polyline, polygon, text, layers, save/restore', 40, 420);
+    vc.fillText('line, circle, arc, rect, rect, polyline, polygon, text, layers, save/restore', 40, 420);
 
     vc.renderTo(canvas);
 }

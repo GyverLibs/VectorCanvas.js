@@ -82,6 +82,34 @@ export default class VectorCanvas {
         return op;
     }
 
+    _fontSizePx(font) {
+        const m = /([\d.]+)px/.exec(font || '');
+        return m ? parseFloat(m[1]) : 10;
+    }
+
+    _textLineHeight(op) {
+        return this._fontSizePx(op.font) * 1.2;
+    }
+
+    _textLines(text) {
+        return String(text).split(/\r\n|\r|\n/);
+    }
+
+    _textLineY(op, index, count) {
+        let y = op.y;
+        const lineHeight = this._textLineHeight(op);
+        switch (op.baseline) {
+            case 'middle':
+                y -= lineHeight * (count - 1) / 2;
+                break;
+            case 'bottom':
+            case 'ideographic':
+                y -= lineHeight * (count - 1);
+                break;
+        }
+        return y + lineHeight * index;
+    }
+
     // Draw a stroked line segment.
     line(x1, y1, x2, y2) {
         this.ops.push(this._withLayer({ t: 'line', x1, y1, x2, y2, stroke: this.strokeStyle, lineWidth: this.lineWidth }));
@@ -115,18 +143,8 @@ export default class VectorCanvas {
         return this.polyline(points, true);
     }
 
-    // Draw a stroked or filled rectangle from two corners.
-    rect(x1, y1, x2, y2, fill = false) {
-        return this.rectWH(x1, y1, x2 - x1, y2 - y1, fill);
-    }
-
-    // Draw a filled rectangle from two corners.
-    fillRect(x1, y1, x2, y2) {
-        return this.rect(x1, y1, x2, y2, true);
-    }
-
     // Draw a stroked or filled rectangle from origin and size.
-    rectWH(x, y, w, h, fill = false) {
+    rect(x, y, w, h, fill = false) {
         this.ops.push(this._withLayer({
             t: 'rect',
             x, y, w, h, fill,
@@ -137,8 +155,8 @@ export default class VectorCanvas {
     }
 
     // Draw a filled rectangle from origin and size.
-    fillRectWH(x, y, w, h) {
-        return this.rectWH(x, y, w, h, true);
+    fillRect(x, y, w, h) {
+        return this.rect(x, y, w, h, true);
     }
 
     // Draw a stroked circular arc.
@@ -235,13 +253,18 @@ export default class VectorCanvas {
                     ctx.font = op.font;
                     ctx.textAlign = op.align;
                     ctx.textBaseline = op.baseline;
+                    const lines = this._textLines(op.text);
                     if (op.fill) {
                         ctx.fillStyle = op.color;
-                        ctx.fillText(op.text, op.x, op.y);
+                        for (let i = 0; i < lines.length; i++) {
+                            ctx.fillText(lines[i], op.x, this._textLineY(op, i, lines.length));
+                        }
                     } else {
                         ctx.strokeStyle = op.color;
                         ctx.lineWidth = op.lineWidth;
-                        ctx.strokeText(op.text, op.x, op.y);
+                        for (let i = 0; i < lines.length; i++) {
+                            ctx.strokeText(lines[i], op.x, this._textLineY(op, i, lines.length));
+                        }
                     }
                     break;
             }
@@ -305,12 +328,15 @@ export default class VectorCanvas {
                     break;
                 }
                 case 'text': {
-                    const m = /([\d.]+)px/.exec(op.font || '');
-                    const size = m ? m[1] : '10';
+                    const size = this._fontSizePx(op.font);
                     const anchor = op.align === 'center' ? 'middle' : 'start';
                     const baseline = op.baseline === 'middle' ? 'central' : 'auto';
                     const paint = op.fill ? `fill="${op.color}"` : `fill="none" stroke="${op.color}" stroke-width="${fmt(op.lineWidth)}"`;
-                    out.push(`<text x="${fmt(op.x)}" y="${fmt(op.y)}" font-family="Arial, sans-serif" font-size="${size}" ${paint} text-anchor="${anchor}" dominant-baseline="${baseline}">${esc(op.text)}</text>`);
+                    const lines = this._textLines(op.text);
+                    const text = lines
+                        .map((line, i) => `<tspan x="${fmt(op.x)}" y="${fmt(this._textLineY(op, i, lines.length))}">${esc(line)}</tspan>`)
+                        .join('');
+                    out.push(`<text font-family="Arial, sans-serif" font-size="${fmt(size)}" ${paint} text-anchor="${anchor}" dominant-baseline="${baseline}">${text}</text>`);
                     break;
                 }
             }
@@ -452,20 +478,23 @@ export default class VectorCanvas {
                     break;
                 }
                 case 'text': {
-                    const m = /([\d.]+)px/.exec(op.font || '');
-                    const hpx = m ? parseFloat(m[1]) : 10;
+                    const hpx = this._fontSizePx(op.font);
                     const halign = textHAlign(op.align);
                     const valign = textVAlign(op.baseline);
                     const needsAlignPoint = halign !== 0 || valign !== 0;
-                    put(0, 'TEXT'); put(8, layer);
-                    put(62, 256); // BYLAYER
-                    put(10, mx(op.x)); put(20, my(op.y)); put(40, ml(hpx));
-                    put(1, String(op.text).replace(/[\r\n]+/g, ' '));
-                    put(7, textStyle);
-                    if (needsAlignPoint) {
-                        put(72, halign);
-                        put(73, valign);
-                        put(11, mx(op.x)); put(21, my(op.y));
+                    const lines = this._textLines(op.text);
+                    for (let i = 0; i < lines.length; i++) {
+                        const y = this._textLineY(op, i, lines.length);
+                        put(0, 'TEXT'); put(8, layer);
+                        put(62, 256); // BYLAYER
+                        put(10, mx(op.x)); put(20, my(y)); put(40, ml(hpx));
+                        put(1, lines[i]);
+                        put(7, textStyle);
+                        if (needsAlignPoint) {
+                            put(72, halign);
+                            put(73, valign);
+                            put(11, mx(op.x)); put(21, my(y));
+                        }
                     }
                     break;
                 }
